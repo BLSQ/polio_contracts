@@ -39,10 +39,11 @@ ROUNDS.validate(rounds)  # raises ContractError listing every problem
 
 ## Using it in a pipeline
 
-Add the repository to the pipeline's `requirements.txt`; OpenHEXA installs it at run time:
+Add this line to the pipeline's `requirements.txt` (without `pip install`); OpenHEXA installs it
+at run time:
 
 ```
-pip install git+https://github.com/BLSQ/polio_contracts.git
+polio_contracts @ git+https://github.com/BLSQ/polio_contracts.git
 ```
 
 ## Development
