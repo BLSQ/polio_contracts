@@ -24,9 +24,9 @@ what they write today. Conventions come from `polio_iaso_pipelines_example` (BLS
 
 | Path | What it holds |
 | --- | --- |
-| `polio_contracts/base.py` | The machinery: `Column`, `DataFrameContract` (`conform`, `errors`, `validate`). |
-| `polio_contracts/<group>.py` | One module per group of tables, e.g. `campaigns.py`. |
-| `tests/test_contracts.py` | Tests of the machinery, on a small fake contract. |
+| `polio_contracts/schema.py` | How a contract is declared on top of pandera: `text`, `integer`, `decimal`, `flag`, `passthrough`, `table`. |
+| `polio_contracts/<group>.py` | One module per group of tables, e.g. `campaigns.py`. Each contract is a pandera `DataFrameSchema`. |
+| `tests/test_schema.py` | Tests of the building blocks (missing values, strictness, keys), on a small fake contract. |
 | `tests/test_<group>.py` | Tests of one module's contracts. |
 
 ## Domain vocabulary
@@ -52,7 +52,9 @@ pytest tests -q
 
 - Python 3.11+, line length 120, ruff rules as in `pyproject.toml`.
 - Docstrings: Google style (`Args:`, `Returns:`, `Raises:`).
-- Every `Column` has a one-line `description` written for someone who never opened the pipeline.
+- Every column has a one-line `description` written for someone who never opened the pipeline.
+- Declare columns with the building blocks of `schema.py`, not with `pa.Column` directly, so every
+  contract handles missing values the same way.
 
 ## Conventions an agent must follow here
 
@@ -61,8 +63,8 @@ pytest tests -q
    `last_preparedness.district_score`, `*_WFEDITABLE`) are read as-is by dashboards.
 2. **A new contract copies today's output first.** Describe what the running pipeline writes, then
    negotiate changes in separate pull requests.
-3. **Be honest about kinds.** Use `"any"` when the type has not been checked against real data:
-   a wrong kind makes a production run fail.
+3. **Be honest about kinds.** Use `passthrough` when the type has not been checked against real
+   data: a wrong kind makes a production run fail.
 4. **Only declare a primary key you are sure of.** A duplicated key fails the run.
 5. **No pipeline logic here.** Contracts describe data; they do not compute it.
 6. **One branch per change**, merged through a pull request. Never commit to `main`.

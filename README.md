@@ -14,20 +14,28 @@ Part of the Polio Refurbishing project, with
 
 ## Contents
 
+Every contract is a [pandera](https://pandera.readthedocs.io) `DataFrameSchema`.
+
 | Module | Contracts | Written by |
 | --- | --- | --- |
-| `polio_contracts.base` | `DataFrameContract`, `Column`, `ContractError` (the machinery) | - |
+| `polio_contracts.schema` | The building blocks every contract is declared with: `text`, `integer`, `decimal`, `flag`, `passthrough` and `table` | - |
 | `polio_contracts.campaigns` | `CAMPAIGNS`, `ROUNDS`, `SCOPES_DISTRICTS`, `CAMPAIGNS_ONE_ROW_PER_ROUND` | `campaign_extract_campaigns` |
 
 ```python
 from polio_contracts.campaigns import ROUNDS
 
-ROUNDS.validate(rounds)  # raises ContractError listing every problem
+rounds = ROUNDS.validate(rounds, lazy=True)  # raises SchemaErrors listing every problem
+rounds.to_sql(ROUNDS.name, con=connection, if_exists="append", index=False)
 ```
 
-- `conform(df)` reshapes: adds missing columns, drops extra ones, puts them in order.
-- `validate(df)` checks and raises: missing or extra columns, nulls in required columns, wrong
-  kinds of values, duplicated keys.
+- `validate(df, lazy=True)` checks and raises: missing, extra or misplaced columns, missing values
+  in required columns, wrong kinds of values, duplicated keys. `lazy=True` lists every problem at
+  once instead of stopping at the first one.
+- **Write what `validate` returns.** Whole numbers and true / false columns are converted to the
+  pandas types that allow missing values (`Int64`, `boolean`), so `1` stays `1` instead of
+  becoming `1.0` when another value is missing. The frame you passed in is not changed.
+- `list(ROUNDS.columns)` gives the columns in write order: build frames with it, never with a
+  hand-written list.
 
 ## Rules
 

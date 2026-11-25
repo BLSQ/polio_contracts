@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pandas",
+    "pandera>=0.36",
 ]
 
 [build-system]
