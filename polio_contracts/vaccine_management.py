@@ -13,7 +13,7 @@ Dates are python ``datetime.date`` values, stored by the database as ``DATE``.
 
 import pandera.pandas as pa
 
-from polio_contracts.schema import date, flag, integer, passthrough, table, text
+from polio_contracts.schema import date, flag, integer, table, text
 
 # No primary key: a VRF line is repeated once per matching Form A.
 SHIPMENT_STATUS = table(
@@ -25,10 +25,10 @@ SHIPMENT_STATUS = table(
         "vaccine_type": text("Vaccine requested, e.g. 'nOPV2', 'bOPV'."),
         "rounds": integer("IASO id of the round this VRF line is for, joins rounds.round_id."),
         "country_id": integer("IASO org unit id of the country."),
-        "target_population": passthrough("Target population declared on the VRF."),
-        "stock_in_hand": passthrough("Stock in hand declared on the VRF."),
-        "quantities_ordered_in_doses": passthrough("Doses ordered on the VRF."),
-        "quantities_approved_by_orpg_in_doses": passthrough("Doses approved by the ORPG."),
+        "target_population": integer("Target population declared on the VRF."),
+        "stock_in_hand": integer("Stock in hand declared on the VRF."),
+        "quantities_ordered_in_doses": integer("Doses ordered on the VRF."),
+        "quantities_approved_by_orpg_in_doses": integer("Doses approved by the ORPG."),
         "vrf_type": text("Type of the VRF, as IASO returns it."),
         "date_vrf_signature": date("Date the VRF was signed."),
         "date_vrf_reception": date("Date the VRF was received."),
@@ -42,15 +42,15 @@ SHIPMENT_STATUS = table(
         "form_a_temp_status": text("Status of the Form A as IASO returns it, e.g. 'temporary'."),
         "form_a_reception_date": date("Date the Form A was received."),
         # --- pre-alerts ---------------------------------------------------------------------------
-        "doses_shipped": passthrough("Doses shipped, summed over the VRF's pre-alerts."),
+        "doses_shipped": integer("Doses shipped, summed over the VRF's pre-alerts."),
         "estimated_arrival_time": date("Latest estimated arrival date among the VRF's pre-alerts."),
         # --- org_units_countries ------------------------------------------------------------------
         "country": text("Name of the country, as written in org_units_countries (ESARO / WCARO only)."),
         "country_block": text("Country block: 'ESARO' or 'WCARO'; empty for other countries."),
         # --- arrival reports ----------------------------------------------------------------------
-        "doses_received": passthrough("Doses received, summed over the VRF's arrival reports."),
+        "doses_received": integer("Doses received, summed over the VRF's arrival reports."),
         # --- vaccine stock ------------------------------------------------------------------------
-        "stock_of_unusable_vials": passthrough("Unusable vials in the country stock of this vaccine."),
+        "stock_of_unusable_vials": integer("Unusable vials in the country stock of this vaccine."),
         # --- campaigns ----------------------------------------------------------------------------
         "on_hold": flag("True when the campaign is on hold."),
         "is_preventive": flag("True for a preventive campaign."),
@@ -81,9 +81,9 @@ VACCINE_SUPPLY = table(
         "vaccine_type": text("Vaccine requested, e.g. 'nOPV2', 'bOPV'."),
         "vrf_type": text("Type of the VRF, as IASO returns it."),
         "target_population": integer("Target population declared on the VRF."),
-        "stock_in_hand": passthrough("Stock in hand declared on the VRF."),
-        "quantities_ordered_in_doses": passthrough("Doses ordered on the VRF."),
-        "quantities_approved_by_orpg_in_doses": passthrough("Doses approved by the ORPG."),
+        "stock_in_hand": integer("Stock in hand declared on the VRF."),
+        "quantities_ordered_in_doses": integer("Doses ordered on the VRF."),
+        "quantities_approved_by_orpg_in_doses": integer("Doses approved by the ORPG."),
         "date_vrf_signature": date("Date the VRF was signed."),
         "date_vrf_reception": date("Date the VRF was received."),
         "date_vrf_submission_to_orpg": date("Date the VRF was submitted to the ORPG."),
@@ -106,13 +106,13 @@ VACCINE_SUPPLY = table(
         "po_number": text("Purchase order number of the pre-alert."),
         "date_pre_alert_reception": date("Date the pre-alert was received."),
         "estimated_arrival_time": date("Estimated arrival date of the shipment."),
-        "doses_shipped": passthrough("Doses shipped under this pre-alert."),
+        "doses_shipped": integer("Doses shipped under this pre-alert."),
         # --- arrival reports (matched on VRF and PO number) ---------------------------------------
         "arrival_report_date": date("Date the shipment arrived."),
-        "doses_received": passthrough("Doses received under this PO number."),
+        "doses_received": integer("Doses received under this PO number."),
         # --- vaccine stock ------------------------------------------------------------------------
-        "stock_of_unusable_vials": passthrough("Unusable vials in the country stock of this vaccine."),
-        "stock_of_earmarked_doses": passthrough("Earmarked doses in the country stock of this vaccine."),
+        "stock_of_unusable_vials": integer("Unusable vials in the country stock of this vaccine."),
+        "stock_of_earmarked_doses": integer("Earmarked doses in the country stock of this vaccine."),
         # --- outgoing stock movements (Form A) ----------------------------------------------------
         "form_a_reception_date": date("Date the Form A was received."),
         "form_a_temp_status": text("Status of the Form A as IASO returns it, e.g. 'temporary'."),
@@ -147,12 +147,12 @@ MONTHLY_STOCK_REPORT = table(
         "country_name": text("Name of the country, Title Case (ESARO / WCARO only).", nullable=False),
         "country_block": text("Country block: 'ESARO' or 'WCARO'.", nullable=False),
         "vaccine_type": text("Vaccine of the stock, e.g. 'nOPV2', 'bOPV'."),
-        "stock_of_usable_doses": passthrough("Usable doses in stock."),
-        "stock_of_usable_vials": passthrough("Usable vials in stock."),
-        "stock_of_unusable_vials": passthrough("Unusable vials in stock."),
-        "stock_of_unusable_doses": passthrough("Unusable doses in stock."),
-        "stock_of_earmarked_vials": passthrough("Earmarked vials in stock."),
-        "unusable_vials_destroyed_cy": passthrough(
+        "stock_of_usable_doses": integer("Usable doses in stock."),
+        "stock_of_usable_vials": integer("Usable vials in stock."),
+        "stock_of_unusable_vials": integer("Unusable vials in stock."),
+        "stock_of_unusable_doses": integer("Unusable doses in stock."),
+        "stock_of_earmarked_vials": integer("Earmarked vials in stock."),
+        "unusable_vials_destroyed_cy": integer(
             "Unusable vials destroyed during the current (UTC) year, from destruction reports; 0 when none.",
         ),
         "latest_form_a_reception_date": date("Latest Form A received before the run date."),
@@ -161,7 +161,7 @@ MONTHLY_STOCK_REPORT = table(
             "OBR name(s) of the next campaign(s) for this country and vaccine, joined with ' / ', "
             "each suffixed ' (On Hold)' when the campaign or the round is on hold; empty when none is planned.",
         ),
-        "expected_consumption_doses": passthrough(
+        "expected_consumption_doses": integer(
             "Doses ordered for the next campaign(s) of this country and vaccine; empty when none is planned.",
         ),
     },

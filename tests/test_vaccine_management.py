@@ -143,3 +143,16 @@ def test_sort_keys_are_written_as_whole_numbers() -> None:
 
     validated = SHIPMENT_STATUS.validate(rows.assign(destruction_report_order=3), lazy=True)
     assert str(validated["form_a_order"].dtype) == "Int64"
+
+
+def test_dose_and_vial_counts_are_whole_numbers() -> None:
+    """Counts summed as floats are written as whole numbers; a fractional count is reported."""
+    rows = pd.DataFrame(
+        [{"country_name": "Niger", "country_block": "WCARO", "stock_of_usable_doses": 5000.0}],
+    ).reindex(columns=list(MONTHLY_STOCK_REPORT.columns))
+
+    validated = MONTHLY_STOCK_REPORT.validate(rows, lazy=True)
+    assert str(validated["stock_of_usable_doses"].dtype) == "Int64"
+
+    with pytest.raises(SchemaErrors, match="stock_of_usable_doses"):
+        MONTHLY_STOCK_REPORT.validate(rows.assign(stock_of_usable_doses=12.5), lazy=True)
