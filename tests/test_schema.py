@@ -9,11 +9,13 @@ The contract used below is deliberately fake and small, so a failure is easy to 
 depend on a real table changing.
 """
 
+import datetime
+
 import pandas as pd
 import pytest
 from pandera.errors import SchemaErrors
 
-from polio_contracts.schema import decimal, flag, integer, passthrough, table, text
+from polio_contracts.schema import date, decimal, flag, integer, passthrough, table, text
 
 SMALL = table(
     name="small_table",
@@ -191,3 +193,16 @@ def test_every_problem_is_reported_at_once(valid_frame: pd.DataFrame) -> None:
     broken = valid_frame.assign(row_id=["a", None], extra=1)
 
     assert {"not_nullable", "column_in_schema"} <= failed_checks(broken)
+
+
+def test_dates_must_be_calendar_dates() -> None:
+    """A date column takes python dates and missing values, and reports text and timestamps."""
+    dated = table(name="dated", columns={"day": date("A calendar date.")})
+    days = pd.to_datetime(pd.Series(["2026-11-03", None])).dt.date
+
+    validated = dated.validate(pd.DataFrame({"day": days}))
+
+    assert validated.loc[0, "day"] == datetime.date(2026, 11, 3)
+    for wrong in ("2026-11-03", pd.Timestamp("2026-11-03")):
+        with pytest.raises(SchemaErrors, match="is_date"):
+            dated.validate(pd.DataFrame({"day": [wrong]}), lazy=True)

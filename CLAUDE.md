@@ -24,7 +24,7 @@ what they write today. Conventions come from `polio_iaso_pipelines_example` (BLS
 
 | Path | What it holds |
 | --- | --- |
-| `polio_contracts/schema.py` | How a contract is declared on top of pandera: `text`, `integer`, `decimal`, `flag`, `passthrough`, `table`. |
+| `polio_contracts/schema.py` | How a contract is declared on top of pandera: `text`, `date`, `integer`, `decimal`, `flag`, `passthrough`, `table`. |
 | `polio_contracts/<group>.py` | One module per group of tables, e.g. `campaigns.py`. Each contract is a pandera `DataFrameSchema`. |
 | `tests/test_schema.py` | Tests of the building blocks (missing values, strictness, keys), on a small fake contract. |
 | `tests/test_<group>.py` | Tests of one module's contracts. |

@@ -18,6 +18,8 @@ Use it like this in a pipeline, keeping what ``validate`` returns::
     rounds.to_sql(ROUNDS.name, con=connection, if_exists="append", index=False)
 """
 
+import datetime
+
 import pandera.pandas as pa
 
 
@@ -25,6 +27,17 @@ import pandera.pandas as pa
 #: gives a text column the type ``object`` (pandas 2) or ``str`` (pandas 3), and a column where
 #: every value is missing may even be ``float64``.
 IS_TEXT = pa.Check(lambda series: series.map(lambda value: isinstance(value, str)), ignore_na=True, name="is_text")
+
+#: Every value that is not missing is a calendar date (``datetime.date``), not a timestamp and not
+#: text. ``datetime.datetime`` and ``pandas.Timestamp`` are subclasses of ``datetime.date``, so
+#: they are excluded explicitly.
+IS_DATE = pa.Check(
+    lambda series: series.map(
+        lambda value: isinstance(value, datetime.date) and not isinstance(value, datetime.datetime),
+    ),
+    ignore_na=True,
+    name="is_date",
+)
 
 
 def text(description: str, nullable: bool = True) -> pa.Column:
@@ -38,6 +51,23 @@ def text(description: str, nullable: bool = True) -> pa.Column:
         The column.
     """
     return pa.Column(None, checks=IS_TEXT, nullable=nullable, description=description)
+
+
+def date(description: str, nullable: bool = True) -> pa.Column:
+    """Declare a column of calendar dates, held as python ``datetime.date`` values.
+
+    For pipelines that convert dates themselves (``pd.to_datetime(...).dt.date``) so the database
+    stores a ``DATE``. A date kept as the ISO text IASO returns is a :func:`text` column instead.
+    The values are not converted: a timestamp or a string where a date is expected is an error.
+
+    Args:
+        description: What the column means, in one line, for someone who never opened the code.
+        nullable: Whether the column may hold missing values.
+
+    Returns:
+        The column.
+    """
+    return pa.Column(None, checks=IS_DATE, nullable=nullable, description=description)
 
 
 def integer(description: str, nullable: bool = True) -> pa.Column:
