@@ -18,9 +18,9 @@ Every contract is a [pandera](https://pandera.readthedocs.io) `DataFrameSchema`.
 
 | Module | Contracts | Written by |
 | --- | --- | --- |
-| `polio_contracts.schema` | The building blocks every contract is declared with: `text`, `date`, `integer`, `decimal`, `flag`, `passthrough` and `table` | - |
+| `polio_contracts.schema` | The building blocks every contract is declared with: `text`, `date`, `integer`, `decimal`, `flag`, `flag_as_text`, `passthrough` and `table` | - |
 | `polio_contracts.campaigns` | `CAMPAIGNS`, `ROUNDS`, `SCOPES_DISTRICTS`, `CAMPAIGNS_ONE_ROW_PER_ROUND` | `campaign_extract_campaigns` |
-| `polio_contracts.vaccine_management` | `SHIPMENT_STATUS`, `VACCINE_SUPPLY`, `MONTHLY_STOCK_REPORT` | `vaccine_management` |
+| `polio_contracts.vaccine_management` | `SHIPMENT_STATUS`, `VACCINE_SUPPLY`, `MONTHLY_STOCK_REPORT` | `vaccine_management_build_supply_and_stock` |
 
 ```python
 from polio_contracts.campaigns import ROUNDS
