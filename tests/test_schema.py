@@ -217,7 +217,9 @@ def test_flags_stored_as_text_are_written_as_true_or_false_text() -> None:
 
     assert validated["on_hold"].tolist()[:2] == ["true", "false"]
     assert pd.isna(validated.loc[2, "on_hold"])
-    assert contract.validate(pd.DataFrame({"on_hold": ["true", None]}))["on_hold"].tolist() == ["true", None]
+    already_text = contract.validate(pd.DataFrame({"on_hold": ["true", None]}))
+    assert already_text.loc[0, "on_hold"] == "true"
+    assert pd.isna(already_text.loc[1, "on_hold"])
 
     with pytest.raises(SchemaErrors, match="on_hold"):
         contract.validate(pd.DataFrame({"on_hold": ["True", 1]}), lazy=True)

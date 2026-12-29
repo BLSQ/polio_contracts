@@ -225,7 +225,7 @@ def test_shipment_status_flags_are_written_as_the_text_the_table_stores() -> Non
     validated = SHIPMENT_STATUS.validate(rows, lazy=True)
 
     assert validated["on_hold"].tolist() == ["false", "true"]
-    assert validated.loc[0, "round_on_hold"] is pd.NA
+    assert pd.isna(validated.loc[0, "round_on_hold"])
     assert validated.loc[1, "round_on_hold"] == "true"
 
     with pytest.raises(SchemaErrors, match="on_hold"):
