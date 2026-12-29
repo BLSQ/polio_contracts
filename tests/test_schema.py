@@ -15,7 +15,7 @@ import pandas as pd
 import pytest
 from pandera.errors import SchemaErrors
 
-from polio_contracts.schema import date, decimal, flag, integer, passthrough, table, text
+from polio_contracts.schema import date, decimal, flag, flag_as_text, integer, passthrough, table, text
 
 SMALL = table(
     name="small_table",
@@ -206,3 +206,18 @@ def test_dates_must_be_calendar_dates() -> None:
     for wrong in ("2026-11-03", pd.Timestamp("2026-11-03")):
         with pytest.raises(SchemaErrors, match="is_date"):
             dated.validate(pd.DataFrame({"day": [wrong]}), lazy=True)
+
+
+def test_flags_stored_as_text_are_written_as_true_or_false_text() -> None:
+    """Booleans become 'true' / 'false', a missing value stays missing, any other value is reported."""
+    contract = table(name="legacy_flags", columns={"on_hold": flag_as_text("A true / false value stored as text.")})
+    frame = pd.DataFrame({"on_hold": pd.array([True, False, None], dtype="boolean")})
+
+    validated = contract.validate(frame)
+
+    assert validated["on_hold"].tolist()[:2] == ["true", "false"]
+    assert pd.isna(validated.loc[2, "on_hold"])
+    assert contract.validate(pd.DataFrame({"on_hold": ["true", None]}))["on_hold"].tolist() == ["true", None]
+
+    with pytest.raises(SchemaErrors, match="on_hold"):
+        contract.validate(pd.DataFrame({"on_hold": ["True", 1]}), lazy=True)

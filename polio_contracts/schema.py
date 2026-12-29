@@ -8,7 +8,8 @@ kind of column is declared, so every contract treats missing values the same way
   pandas types that allow missing values (``Int64``, ``boolean``) with ``coerce=True``: the column
   is converted, not rejected, and the converted frame is what the pipeline writes.
 * text is never converted: a number in a text column is an error, not something to turn into
-  ``"3"``.
+  ``"3"``. The one exception is :func:`flag_as_text`, for legacy tables that store true / false
+  values as text.
 
 Use it like this in a pipeline, keeping what ``validate`` returns::
 
@@ -20,6 +21,8 @@ Use it like this in a pipeline, keeping what ``validate`` returns::
 
 import datetime
 
+import numpy as np
+import pandas as pd
 import pandera.pandas as pa
 
 
@@ -107,6 +110,41 @@ def flag(description: str, nullable: bool = True) -> pa.Column:
         The column, converted to pandas ``boolean``.
     """
     return pa.Column("boolean", nullable=nullable, coerce=True, description=description)
+
+
+def _flag_to_text(series: pd.Series) -> pd.Series:
+    """Turn true / false values into the text ``'true'`` / ``'false'``, leaving every other value as it is.
+
+    Args:
+        series: The column, as the pipeline built it.
+
+    Returns:
+        The column, true / false values written as text.
+    """
+    return series.map(lambda value: ("true" if value else "false") if isinstance(value, bool | np.bool_) else value)
+
+
+def flag_as_text(description: str, nullable: bool = True) -> pa.Column:
+    """Declare a true / false column that the database table stores as text: ``'true'`` or ``'false'``.
+
+    For legacy tables created with a text column where a :func:`flag` belongs. The pipeline may hand
+    over booleans: they are converted to the text Postgres writes when it stores a boolean in a text
+    column, so the values stay the same if the table is ever recreated. Any other value is an error.
+
+    Args:
+        description: What the column means, in one line, for someone who never opened the code.
+        nullable: Whether the column may hold missing values.
+
+    Returns:
+        The column, converted to ``'true'`` / ``'false'`` text.
+    """
+    return pa.Column(
+        None,
+        parsers=pa.Parser(_flag_to_text),
+        checks=pa.Check.isin(["true", "false"], ignore_na=True),
+        nullable=nullable,
+        description=description,
+    )
 
 
 def passthrough(description: str) -> pa.Column:
